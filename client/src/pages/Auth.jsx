@@ -4,7 +4,7 @@ import { useDispatch } from "react-redux";
 import { apiRequest } from "../api";
 import { loginSuccess } from "../store";
 
-export default function Auth({ mode }) {
+export default function Auth({ mode, onNotify }) {
   const isRegister = mode === "register";
 
   const dispatch = useDispatch();
@@ -36,14 +36,25 @@ export default function Auth({ mode }) {
       );
 
       if (isRegister) {
-        navigate("/login", {
-          state: { registered: true }
+        onNotify({
+          title: "Registration successful",
+          message: "Your account has been created. Please log in."
         });
+
+        navigate("/login", {
+          state: { from: location.state?.from }
+        });
+
       } else {
         dispatch(loginSuccess({
           user: data.user,
           token: data.token
         }));
+
+        onNotify({
+          title: "Login successful",
+          message: `Welcome back, ${data.user.name}!`
+        });
 
         navigate(
           data.user.role === "admin"
@@ -66,11 +77,9 @@ export default function Auth({ mode }) {
 
         <h1>{isRegister ? "Create account" : "Welcome back."}</h1>
 
-        {location.state?.registered && (
-          <p className="notice">Registration successful. Please log in.</p>
+        {error && (
+          <p className="error" role="alert">{error}</p>
         )}
-
-        {error && <p className="error" role="alert">{error}</p>}
 
         {isRegister && (
           <label>
@@ -105,12 +114,22 @@ export default function Auth({ mode }) {
         </label>
 
         <button className="primary-button" disabled={loading}>
-          {loading ? "Please wait..." : isRegister ? "Register" : "Log in"}
+          {loading
+            ? "Please wait..."
+            : isRegister
+              ? "Register"
+              : "Log in"}
         </button>
 
         <p>
-          {isRegister ? "Already have an account? " : "New customer? "}
-          <Link to={isRegister ? "/login" : "/register"}>
+          {isRegister
+            ? "Already have an account? "
+            : "New customer? "}
+
+          <Link
+            to={isRegister ? "/login" : "/register"}
+            state={{ from: location.state?.from }}
+          >
             {isRegister ? "Log in" : "Create an account"}
           </Link>
         </p>
