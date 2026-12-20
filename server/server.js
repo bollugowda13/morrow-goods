@@ -11,6 +11,8 @@ app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/products", require("./routes/productRoutes"));
 app.use(require("./middleware/errorMiddleware"));
 app.use("/api/images", require("./routes/imageRoutes"));
+app.use("/api/orders", require("./routes/orderRoutes"));
+app.use("/api/admin", require("./routes/adminRoutes"));
 
 app.get("/", (req, res) => {
   res.send("Morrow Goods API is running!");
