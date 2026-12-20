@@ -268,3 +268,75 @@
     min-height: 320px;
   }
 }
+
+/* Improved price filters */
+
+.filters .price-filter {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.filters .price-filter input {
+  width: 110px;
+  flex: 0 1 110px;
+  border: 1px solid #d2d5cc;
+  border-radius: 5px;
+}
+
+.price-filter button {
+  background: #203d30;
+  color: white;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.price-filter button:hover {
+  background: #345746;
+}
+
+.price-filter button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.price-filter .clear-filter-button {
+  background: transparent;
+  color: #203d30;
+  border: 1px solid #203d30;
+}
+
+.price-filter .clear-filter-button:hover {
+  background: #e4e9e1;
+}
+
+.catalog-status {
+  min-height: 24px;
+}
+
+.updating-text {
+  color: #788b79;
+  font-size: 13px;
+}
+
+.empty-products {
+  text-align: center;
+  padding: 60px 20px;
+  color: #234336;
+}
+
+@media (max-width: 768px) {
+  .filters .price-filter {
+    width: 100%;
+  }
+
+  .filters .price-filter input {
+    flex: 1 1 100px;
+  }
+}

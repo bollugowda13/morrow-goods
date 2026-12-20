@@ -6,12 +6,19 @@ import useApi from "../hooks/useApi";
 import { addToCart } from "../store";
 import { imageUrl, formatPrice } from "../api";
 
-const ProductCard = memo(function ProductCard({ product, onAdd, isAdmin }) {
+const ProductCard = memo(function ProductCard({
+  product,
+  onAdd,
+  isAdmin
+}) {
   return (
     <article className="product-card">
       <div className="product-image">
         {product.image ? (
-          <img src={imageUrl(product.image)} alt={product.name} />
+          <img
+            src={imageUrl(product.image)}
+            alt={product.name}
+          />
         ) : (
           <ShoppingBag size={40} />
         )}
@@ -47,8 +54,14 @@ export default function Shop() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+
+  const [minPriceInput, setMinPriceInput] = useState("");
+  const [maxPriceInput, setMaxPriceInput] = useState("");
+
+  const [filterError, setFilterError] = useState("");
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState(null);
@@ -61,32 +74,72 @@ export default function Shop() {
     limit: 8
   });
 
-  if (minPrice !== "") params.set("minPrice", minPrice);
-  if (maxPrice !== "") params.set("maxPrice", maxPrice);
+  if (minPrice !== "") {
+    params.set("minPrice", minPrice);
+  }
+
+  if (maxPrice !== "") {
+    params.set("maxPrice", maxPrice);
+  }
 
   const { data, loading, error } = useApi(
     `/products?${params.toString()}`
   );
 
-  const { data: categoryData } = useApi("/products/categories");
+  const { data: categoryData } = useApi(
+    "/products/categories"
+  );
 
+  // Add product to shopping bag
   const handleAdd = useCallback(product => {
-  dispatch(addToCart(product));
+    dispatch(addToCart(product));
 
-  setNotice({
-    message: `${product.name} added to your bag`
-  });
-}, [dispatch]);
+    setNotice({
+      message: `${product.name} added to your bag`
+    });
+  }, [dispatch]);
 
-useEffect(() => {
-  if (!notice) return;
+  // Automatically close cart notification
+  useEffect(() => {
+    if (!notice) return;
 
-  const timer = setTimeout(() => {
-    setNotice(null);
-  }, 4000);
+    const timer = setTimeout(() => {
+      setNotice(null);
+    }, 4000);
 
-  return () => clearTimeout(timer);
-}, [notice]);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  // Apply price filters only when submitted
+  function applyPriceFilters(event) {
+    event.preventDefault();
+    setFilterError("");
+
+    if (
+      minPriceInput !== "" &&
+      maxPriceInput !== "" &&
+      Number(minPriceInput) > Number(maxPriceInput)
+    ) {
+      setFilterError(
+        "Minimum price cannot exceed maximum price."
+      );
+      return;
+    }
+
+    setMinPrice(minPriceInput);
+    setMaxPrice(maxPriceInput);
+    setPage(1);
+  }
+
+  // Reset price filters
+  function clearPriceFilters() {
+    setMinPriceInput("");
+    setMaxPriceInput("");
+    setMinPrice("");
+    setMaxPrice("");
+    setFilterError("");
+    setPage(1);
+  }
 
   return (
     <main>
@@ -94,7 +147,10 @@ useEffect(() => {
         <div className="hero-content">
           <span className="eyebrow">MORROW GOODS</span>
 
-          <h1>Little things.<br />Better days.</h1>
+          <h1>
+            Little things.<br />
+            Better days.
+          </h1>
 
           <p>
             Thoughtfully selected essentials for your everyday life.
@@ -106,27 +162,30 @@ useEffect(() => {
           </a>
         </div>
 
-       <div className="hero-art">
-  <img
-    src="/morrow-hero.png"
-    alt="Morrow Goods everyday lifestyle essentials"
-  />
-</div>
+        <div className="hero-art">
+          <img
+            src="/morrow-hero.png"
+            alt="Morrow Goods everyday lifestyle essentials"
+          />
+        </div>
       </section>
 
       <section className="shop-section" id="products">
         <span className="eyebrow">THE COLLECTION</span>
         <h2>Find your everyday.</h2>
 
+        {/* Product categories */}
         <div className="category-list">
-          <button onClick={() => {
-            setCategory("");
-            setPage(1);
-          }}>
+          <button
+            onClick={() => {
+              setCategory("");
+              setPage(1);
+            }}
+          >
             All products
           </button>
 
-          {categoryData?.categories.map(item => (
+          {categoryData?.categories?.map(item => (
             <button
               key={item}
               onClick={() => {
@@ -139,80 +198,145 @@ useEffect(() => {
           ))}
         </div>
 
+        {/* Search and filters */}
         <div className="filters">
-          <form onSubmit={event => {
-            event.preventDefault();
-            setSearch(searchInput);
-            setPage(1);
-          }}>
+          <form
+            onSubmit={event => {
+              event.preventDefault();
+              setSearch(searchInput);
+              setPage(1);
+            }}
+          >
             <input
               value={searchInput}
               onChange={e => setSearchInput(e.target.value)}
               placeholder="Search products..."
+              aria-label="Search products"
             />
-            <button aria-label="Search">
+
+            <button type="submit" aria-label="Search">
               <Search size={18} />
             </button>
           </form>
 
-          <input
-            type="number"
-            min="0"
-            placeholder="Min price"
-            value={minPrice}
+          {/* Price filter */}
+          <form
+            className="price-filter"
+            onSubmit={applyPriceFilters}
+          >
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Min ₹"
+              aria-label="Minimum price"
+              value={minPriceInput}
+              onChange={e => {
+                setMinPriceInput(e.target.value);
+                setFilterError("");
+              }}
+            />
+
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Max ₹"
+              aria-label="Maximum price"
+              value={maxPriceInput}
+              onChange={e => {
+                setMaxPriceInput(e.target.value);
+                setFilterError("");
+              }}
+            />
+
+            <button type="submit" disabled={loading}>
+              Apply filters
+            </button>
+
+            <button
+              type="button"
+              className="clear-filter-button"
+              onClick={clearPriceFilters}
+            >
+              Clear
+            </button>
+          </form>
+
+          {/* Sorting */}
+          <select
+            value={sort}
+            aria-label="Sort products"
             onChange={e => {
-              setMinPrice(e.target.value);
+              setSort(e.target.value);
               setPage(1);
             }}
-          />
-
-          <input
-            type="number"
-            min="0"
-            placeholder="Max price"
-            value={maxPrice}
-            onChange={e => {
-              setMaxPrice(e.target.value);
-              setPage(1);
-            }}
-          />
-
-          <select value={sort} onChange={e => {
-            setSort(e.target.value);
-            setPage(1);
-          }}>
+          >
             <option value="newest">Newest</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
+            <option value="price_asc">
+              Price: Low to High
+            </option>
+            <option value="price_desc">
+              Price: High to Low
+            </option>
             <option value="name">Name: A–Z</option>
           </select>
         </div>
 
+        {/* Filter validation */}
+        {filterError && (
+          <p className="error" role="alert">
+            {filterError}
+          </p>
+        )}
+
+        {/* Shopping bag notification */}
         {notice && (
-  <div className="cart-toast" role="status">
-    <div>
-      <strong>✓ Added to your bag</strong>
-      <p>{notice.message}</p>
-      <Link to="/cart">View Bag →</Link>
-    </div>
+          <div className="cart-toast" role="status">
+            <div>
+              <strong>✓ Added to your bag</strong>
+              <p>{notice.message}</p>
+              <Link to="/cart">View Bag →</Link>
+            </div>
 
-    <button
-      onClick={() => setNotice(null)}
-      aria-label="Close notification"
-    >
-      ×
-    </button>
-  </div>
-)}
-        {loading && <p>Loading products...</p>}
-        {error && <p className="error">{error}</p>}
+            <button
+              onClick={() => setNotice(null)}
+              aria-label="Close notification"
+            >
+              ×
+            </button>
+          </div>
+        )}
 
-        {!loading && !error && (
+        {/* Initial loading */}
+        {loading && !data && (
+          <p>Loading products...</p>
+        )}
+
+        {/* API errors */}
+        {error && (
+          <p className="error" role="alert">{error}</p>
+        )}
+
+        {/* Keep existing products visible during updates */}
+        {data && (
           <>
-            <p>{data?.total ?? 0} products</p>
+            <p className="catalog-status" aria-live="polite">
+              {data.total ?? 0}{" "}
+              {data.total === 1 ? "product" : "products"}
 
-            <div className="product-grid">
-              {data?.products.map(product => (
+              {loading && (
+                <span className="updating-text">
+                  {" "} · Updating...
+                </span>
+              )}
+            </p>
+
+            <div
+              className="product-grid"
+              aria-busy={loading}
+            >
+              {data.products?.map(product => (
                 <ProductCard
                   key={product._id}
                   product={product}
@@ -222,18 +346,33 @@ useEffect(() => {
               ))}
             </div>
 
+            {!loading && !error && data.products?.length === 0 && (
+              <div className="empty-products">
+                <ShoppingBag size={40} />
+                <h3>No products found</h3>
+                <p>Try adjusting your search or price filters.</p>
+              </div>
+            )}
+
+            {/* Pagination */}
             <div className="pagination">
               <button
-                disabled={page === 1}
+                disabled={loading || page === 1}
                 onClick={() => setPage(p => p - 1)}
               >
                 Previous
               </button>
 
-              <span>Page {page} of {Math.max(1, data?.totalPages || 0)}</span>
+              <span>
+                Page {data.page ?? page} of{" "}
+                {Math.max(1, data.totalPages || 0)}
+              </span>
 
               <button
-                disabled={page >= (data?.totalPages || 1)}
+                disabled={
+                  loading ||
+                  page >= (data.totalPages || 1)
+                }
                 onClick={() => setPage(p => p + 1)}
               >
                 Next
