@@ -7,6 +7,7 @@ import Auth from "./pages/Auth";
 import Cart from "./pages/Cart";
 import ProtectedRoute from "./components/ProtectedRoute";
 import "./App.css";
+import "./Shopping.css";
 import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
 import Admin from "./pages/Admin";
