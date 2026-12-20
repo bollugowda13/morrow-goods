@@ -38,15 +38,15 @@ function App() {
   }, [notification]);
 
   function handleLogout() {
-    dispatch(logout());
+  dispatch(logout());
 
-    setNotification({
-      title: "Logout successful",
-      message: "You have been logged out successfully."
-    });
+  setNotification({
+    title: "Logout successful",
+    message: "You have been logged out successfully."
+  });
 
-    navigate("/");
-  }
+  navigate("/login", { replace: true });
+}
 
   return (
     <>
