@@ -192,3 +192,60 @@
     flex-wrap: wrap;
   }
 }
+
+.cart-toast {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 9999;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 380px;
+  padding: 20px 24px;
+  background: #233f32;
+  color: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #0003;
+  animation: toastIn 0.3s ease-out;
+}
+
+.cart-toast p {
+  font-size: 14px;
+  margin: 8px 0 12px;
+  color: #e2e8df;
+}
+
+.cart-toast a {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.cart-toast button {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 24px;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .cart-toast {
+    right: 15px;
+    left: 15px;
+    bottom: 15px;
+    max-width: none;
+  }
+}

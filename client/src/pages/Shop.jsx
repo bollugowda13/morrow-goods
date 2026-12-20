@@ -1,4 +1,4 @@
-import { memo, useCallback, useState } from "react";
+import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ShoppingBag, ArrowRight, Plus, Search } from "lucide-react";
 import useApi from "../hooks/useApi";
@@ -50,7 +50,7 @@ export default function Shop() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(null);
 
   const params = new URLSearchParams({
     search,
@@ -70,9 +70,22 @@ export default function Shop() {
   const { data: categoryData } = useApi("/products/categories");
 
   const handleAdd = useCallback(product => {
-    dispatch(addToCart(product));
-    setNotice(`${product.name} added to your bag`);
-  }, [dispatch]);
+  dispatch(addToCart(product));
+
+  setNotice({
+    message: `${product.name} added to your bag`
+  });
+}, [dispatch]);
+
+useEffect(() => {
+  if (!notice) return;
+
+  const timer = setTimeout(() => {
+    setNotice(null);
+  }, 4000);
+
+  return () => clearTimeout(timer);
+}, [notice]);
 
   return (
     <main>
@@ -171,7 +184,22 @@ export default function Shop() {
           </select>
         </div>
 
-        {notice && <p className="notice" role="status">{notice}</p>}
+        {notice && (
+  <div className="cart-toast" role="status">
+    <div>
+      <strong>✓ Added to your bag</strong>
+      <p>{notice.message}</p>
+      <Link to="/cart">View Bag →</Link>
+    </div>
+
+    <button
+      onClick={() => setNotice(null)}
+      aria-label="Close notification"
+    >
+      ×
+    </button>
+  </div>
+)}
         {loading && <p>Loading products...</p>}
         {error && <p className="error">{error}</p>}
 
