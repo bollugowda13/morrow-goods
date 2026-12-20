@@ -106,9 +106,12 @@ useEffect(() => {
           </a>
         </div>
 
-        <div className="hero-art">
-          <ShoppingBag size={110} strokeWidth={0.8} />
-        </div>
+       <div className="hero-art">
+  <img
+    src="/morrow-hero.png"
+    alt="Morrow Goods everyday lifestyle essentials"
+  />
+</div>
       </section>
 
       <section className="shop-section" id="products">
