@@ -53,9 +53,9 @@ export function imageUrl(image) {
 }
 
 export function formatMoney(cents) {
-  return new Intl.NumberFormat("en-CA", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "CAD"
+    currency: "INR"
   }).format(cents / 100);
 }
 

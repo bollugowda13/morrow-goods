@@ -188,7 +188,7 @@ export default function AdminProducts() {
 
         <div className="form-columns">
           <label>
-            Price (CAD)
+            Price (INR)
             <input
               type="number"
               name="price"
